@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ElectroCalc • K2DEV</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f5fb;
+      color: #211e38;
+      font:
+        16px/1.65 Arial,
+        Tahoma,
+        sans-serif;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e4e4ef;
+    }
+    header div,
+    main {
+      max-width: 1150px;
+      margin: auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    header div {
+      height: 78px;
+      direction: ltr;
+      justify-content: space-between;
+    }
+    strong {
+      font: bold 24px Arial;
+      letter-spacing: -1px;
+      display: flex;
+      align-items: center;
+    }
+    strong span {
+      color: #7040df;
+    }
+    strong svg {
+      margin-right: 10px;
+      background: #693ee0;
+      border-radius: 12px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 1px solid #deddea;
+      background: white;
+      border-radius: 11px;
+      padding: 8px 15px;
+    }
+    button:hover {
+      background: #eeebff;
+    }
+    button:focus-visible,
+    input:focus,
+    select:focus {
+      outline: 2px solid #916aff;
+    }
+    main {
+      align-items: start;
+      margin: 36px auto;
+      gap: 32px;
+    }
+    aside {
+      width: 234px;
+      flex: none;
+    }
+    small {
+      font-size: 14px;
+      color: #686581;
+    }
+    aside small {
+      display: block;
+      margin: 5px 14px 15px;
+      font-weight: bold;
+    }
+    nav button {
+      display: flex;
+      align-items: center;
+      text-align: start;
+      gap: 12px;
+      width: 100%;
+      background: none;
+      border: none;
+      margin: 4px 0;
+      padding: 13px;
+      color: #55536a;
+      font-weight: 600;
+    }
+    nav i {
+      font: 20px monospace;
+      min-width: 30px;
+      text-align: center;
+      direction: ltr;
+    }
+    button.active {
+      background: #e7e1ff;
+      color: #5d30cc;
+    }
+    article {
+      flex: 1;
+      min-width: 0;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 31px;
+    }
+    p {
+      color: #64617a;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 22px 0 18px;
+    }
+    .card {
+      background: white;
+      border: 1px solid #e5e3ef;
+      border-radius: 21px;
+      padding: 24px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 19px;
+    }
+    #modes {
+      display: flex;
+      background: #f3f2f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin: 18px 0;
+      flex-wrap: wrap;
+    }
+    #modes button {
+      flex: auto;
+      padding: 7px 6px;
+      font-weight: bold;
+      font-size: 15px;
+      background: none;
+      border: none;
+      color: #696581;
+    }
+    #modes .active {
+      background: white;
+      box-shadow: 0 1px 5px #22115220;
+      color: #6631dd;
+    }
+    label {
+      display: block;
+      margin: 14px 0 5px;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .field,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .field {
+      direction: ltr;
+    }
+    input {
+      min-width: 0;
+      width: 100%;
+      font: 19px monospace;
+      cursor: text;
+      padding: 13px;
+    }
+    select {
+      width: 90px;
+      padding: 11px 6px;
+      background: #fafaff;
+    }
+    #reset {
+      color: #6235cf;
+      border: 0;
+      font-size: 14px;
+      padding: 3px 6px;
+    }
+    #result {
+      background:
+        radial-gradient(ellipse at top left, #5836ab, transparent 80%), #201946;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      border: 0;
+    }
+    #result:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(#ffffff0a 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff0a 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #result small {
+      color: #ded7ff;
+    }
+    output {
+      display: block;
+      font: bold 36px/1.5 monospace;
+      overflow-wrap: anywhere;
+      margin: 12px 0;
+      text-align: center;
+      color: #9fffe5;
+    }
+    #drawing {
+      margin: auto;
+      max-width: 100%;
+      width: 320px;
+    }
+    #drawing svg {
+      display: block;
+      width: 100%;
+    }
+    .extra {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #ffffff30;
+      padding-top: 9px;
+      margin-top: 9px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .extra b {
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid #eeeef6;
+      flex-wrap: wrap;
+    }
+    .line:last-child {
+      border: 0;
+      padding-bottom: 0;
+    }
+    .line small {
+      min-width: 106px;
+    }
+    .line b {
+      direction: ltr;
+      overflow-wrap: anywhere;
+      font: 17px/1.6 monospace;
+      color: #5233ab;
+    }
+    footer {
+      font-size: 13px;
+      color: #77738b;
+      margin-top: 14px;
+    }
+    @media (max-width: 920px) {
+      main {
+        display: block;
+        margin: 16px auto;
+        padding: 0 14px;
+      }
+      aside {
+        width: 100%;
+      }
+      nav {
+        display: flex;
+        overflow: auto;
+        margin-bottom: 14px;
+      }
+      nav button {
+        white-space: nowrap;
+        padding: 9px;
+        width: auto;
+      }
+      aside small {
+        display: none;
+      }
+    }
+    @media (max-width: 660px) {
+      section {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 18px;
+      }
+      header div {
+        height: 64px;
+        padding: 0 14px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .line {
+        gap: 6px;
+      }
+      .line small {
+        width: 100%;
+      }
+      output {
+        font-size: 30px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <strong
+        ><svg width="40" height="40" viewBox="0 0 40 40">
+          <path
+            d="M5 21H13L18 8L23 32L27 21H35"
+            fill="none"
+            stroke="white"
+            stroke-width="3"
+            stroke-linejoin="round"
+          /></svg
+        >Electro<span>Calc</span></strong
+      ><button id="lang"></button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <small id="tools"></small>
+      <nav></nav>
+    </aside>
+    <article>
+      <h1></h1>
+      <p></p>
+      <section>
+        <div class="card">
+          <div class="row">
+            <h2 id="inputs"></h2>
+            <button id="reset"></button>
+          </div>
+          <div id="modes"></div>
+          <div id="fields"></div>
+        </div>
+        <div class="card" id="result" aria-live="polite">
+          <small id="target"></small><output dir="ltr"></output>
+          <div id="drawing" dir="ltr"></div>
+          <div id="more"></div>
+        </div>
+      </section>
+      <div class="card">
+        <h2 id="steps"></h2>
+        <div id="work"></div>
+      </div>
+      <footer></footer>
+    </article>
+  </main>
+  <script>
+    "use strict";
+    const $ = (q) => document.querySelector(q);
+    let ar = true,
+      tool = 0,
+      mode = 0,
+      count = 2;
+    const t = (s) => s.split("|")[ar ? 0 : 1] ?? s;
+    const names = [
+      "قانون أوم|Ohm’s law",
+      "المقاومة المكافئة|Resistance",
+      "مقسّم الجهد|Voltage divider",
+      "المؤقت 555|555 timer",
+      "مضخّم العمليات|Op-amp",
+      "تحويل الأعداد|Base converter",
+      "مقاومة LED|LED resistor",
+    ];
+    const notes = [
+      "اختر الكمية المطلوبة وأدخل القيمتين المعروفتين.|Choose the unknown and enter the two known values.",
+      "اجمع من مقاومتين إلى ثماني مقاومات.|Combine two to eight resistors.",
+      "احسب جهد الخرج على R₂ بدون حمل.|Find the unloaded voltage across R₂.",
+      "احسب زمن النبضة أو تردد الإشارة لدائرة 555 القياسية.|Estimate pulse width or frequency for a standard 555 circuit.",
+      "احسب كسب الجهد لمضخّم مثالي.|Calculate the voltage gain of an ideal amplifier.",
+      "حوّل الأعداد الصحيحة غير السالبة بين أربعة أنظمة.|Convert nonnegative integers between four number systems.",
+      "احسب مقاومة التوالي عند التيار المطلوب.|Find the series resistance for the target current.",
+    ];
+    const modes = [
+      ["الجهد V|Voltage V", "التيار I|Current I", "المقاومة R|Resistance R"],
+      ["توالي|Series", "توازي|Parallel"],
+      [],
+      ["غير مستقر|Astable", "أحادي الاستقرار|Monostable"],
+      ["عاكس|Inverting", "غير عاكس|Non-inverting"],
+      ["BIN", "DEC", "HEX", "OCT"],
+      [],
+    ];
+    const units = {
+      V: { V: 1, mV: 0.001 },
+      A: { mA: 0.001, A: 1, µA: 1e-6 },
+      R: { Ω: 1, kΩ: 1000, MΩ: 1e6 },
+      C: { µF: 1e-6, nF: 1e-9, pF: 1e-12 },
+    };
+    function fields() {
+      const v = ["الجهد|Voltage", "V", 12],
+        i = ["التيار|Current", "A", 20],
+        r = ["المقاومة|Resistance", "R", 600];
+      return [
+        [v, i, r].filter((_, j) => j !== mode),
+        Array.from({ length: count }, (_, j) => [
+          "R" + (j + 1),
+          "R",
+          (j + 1) * 1000,
+        ]),
+        [
+          ["جهد الدخل|Input voltage", "V", 9],
+          ["R₁", "R", 1000],
+          ["R₂", "R", 2000],
+        ],
+        [
+          ...(mode
+            ? [["R", "R", 10000]]
+            : [
+                ["Rₐ", "R", 1000],
+                ["Rᵦ", "R", 10000],
+              ]),
+          ["السعة C|Capacitance C", "C", 10],
+        ],
+        [
+          [mode ? "Rg" : "Rᵢₙ", "R", 1000],
+          ["Rf", "R", 10000],
+        ],
+        [[modes[5][mode], null, ["1010", "10", "A", "12"][mode]]],
+        [
+          ["جهد المصدر|Supply voltage", "V", 5],
+          ["جهد LED الأمامي|LED forward voltage", "V", 2],
+          i,
+        ],
+      ][tool];
+    }
+    function render(keep = false) {
+      const old = [...document.querySelectorAll("input")].map((e) => [
+        e.value,
+        e.nextElementSibling?.value,
+      ]);
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = ar ? "ar" : "en";
+      $("#lang").textContent = ar ? "English" : "العربية";
+      $("#tools").textContent = t("الحاسبات|Calculators");
+      $("nav").innerHTML = names
+        .map(
+          (n, j) =>
+            '<button aria-pressed="' +
+            (j === tool) +
+            '" class="' +
+            (j === tool ? "active" : "") +
+            '"><i>' +
+            ["Ω", "⌁", "÷", "⊓", "▷", "01", "☼"][j] +
+            "</i>" +
+            t(n) +
+            "</button>",
+        )
+        .join("");
+      document.querySelectorAll("nav button").forEach(
+        (b, j) =>
+          (b.onclick = () => {
+            tool = j;
+            mode = 0;
+            count = 2;
+            render();
+          }),
+      );
+      $("nav .active").scrollIntoView({ block: "nearest", inline: "nearest" });
+      $("h1").textContent = t(names[tool]);
+      $("p").textContent = t(notes[tool]);
+      $("#inputs").textContent = t("المعطيات|Inputs");
+      $("#steps").textContent = t("خطوات الحل|Solution steps");
+      $("#reset").textContent = t("↺ إعادة ضبط|↺ Reset");
+      $("#modes").innerHTML = modes[tool]
+        .map(
+          (m, j) =>
+            '<button aria-pressed="' +
+            (j === mode) +
+            '" class="' +
+            (j === mode ? "active" : "") +
+            '">' +
+            t(m) +
+            "</button>",
+        )
+        .join("");
+      $("#modes").style.display = modes[tool].length ? "flex" : "none";
+      document.querySelectorAll("#modes button").forEach(
+        (b, j) =>
+          (b.onclick = () => {
+            if (mode !== j) {
+              mode = j;
+              render(tool === 1 || tool === 4);
+            }
+          }),
+      );
+      $("#fields").innerHTML = fields()
+        .map(
+          ([n, u, d], j) =>
+            '<label for="in' +
+            j +
+            '">' +
+            t(n) +
+            '</label><div class="field"><input id="in' +
+            j +
+            '" maxlength="128" spellcheck="false" inputmode="' +
+            (u ? "decimal" : "text") +
+            '" value="' +
+            d +
+            '">' +
+            (u
+              ? '<select aria-label="' +
+                t("وحدة|Unit") +
+                " " +
+                t(n) +
+                '">' +
+                Object.keys(units[u])
+                  .map((k) => "<option>" + k + "</option>")
+                  .join("") +
+                "</select>"
+              : "") +
+            "</div>",
+        )
+        .join("");
+      if (keep)
+        document.querySelectorAll("input").forEach((e, j) => {
+          if (old[j]) {
+            e.value = old[j][0];
+            if (e.nextElementSibling) e.nextElementSibling.value = old[j][1];
+          }
+        });
+      if (tool === 1)
+        for (let delta of [1, -1]) {
+          let b = document.createElement("button");
+          b.style.marginTop = "12px";
+          b.textContent = delta === 1 ? "+ R" : "− R";
+          b.disabled = count + delta > 8 || count + delta < 2;
+          b.onclick = () => {
+            count += delta;
+            render(true);
+          };
+          $("#fields").append(b);
+        }
+      $("footer").textContent = t(
+        "للتعلّم • النتائج تفترض مكوّنات مثالية وتُعرض بتقريب يصل إلى 6 أرقام معنوية.|For study • Ideal components assumed. Results rounded to up to 6 significant digits.",
+      );
+      update();
+    }
+    const f = (x) => String(+x.toPrecision(6));
+    function solve(a) {
+      let [x, y, z] = a;
+      switch (tool) {
+        case 0:
+          return [
+            ["V = I × R", f(x) + " × " + f(y), x * y, "V"],
+            ["I = V / R", f(x) + " / " + f(y), x / y, "A"],
+            ["R = V / I", f(x) + " / " + f(y), x / y, "Ω"],
+          ][mode];
+        case 1:
+          return mode
+            ? [
+                "R = 1 / Σ(1/Rᵢ)",
+                "1 / (" + a.map((r) => "1/" + f(r)).join(" + ") + ")",
+                1 / a.reduce((s, r) => s + 1 / r, 0),
+                "Ω",
+              ]
+            : [
+                "R = ΣRᵢ",
+                a.map(f).join(" + "),
+                a.reduce((s, r) => s + r, 0),
+                "Ω",
+              ];
+        case 2:
+          return [
+            "Vout = Vin × R₂ / (R₁ + R₂)",
+            f(x) + " × " + f(z) + " / (" + f(y) + " + " + f(z) + ")",
+            (x * z) / (y + z),
+            "V",
+          ];
+        case 3: {
+          if (mode)
+            return [
+              "T ≈ 1.1 × R × C",
+              "1.1 × " + f(x) + " × " + f(y),
+              1.1 * x * y,
+              "s",
+            ];
+          let h = Math.LN2 * (x + y) * z,
+            l = Math.LN2 * y * z;
+          return [
+            "f = 1 / (ln(2) × (Rₐ + 2Rᵦ) × C)",
+            "1 / (ln(2) × (" + f(x) + " + 2 × " + f(y) + ") × " + f(z) + ")",
+            1 / (h + l),
+            "Hz",
+            [
+              ["مدة المستوى العالي|High time", h, "s"],
+              ["مدة المستوى المنخفض|Low time", l, "s"],
+              ["نسبة التشغيل|Duty cycle", (100 * h) / (h + l), "%"],
+            ],
+          ];
+        }
+        case 4:
+          return [
+            mode ? "Aᵥ = 1 + Rf / Rg" : "Aᵥ = −Rf / Rᵢₙ",
+            (mode ? "1 + " : "−") + f(y) + " / " + f(x),
+            mode ? 1 + y / x : -y / x,
+            "V/V",
+          ];
+        case 6:
+          if (x <= y)
+            throw "يجب أن يتجاوز جهد المصدر جهد LED الأمامي.|Supply voltage must exceed LED forward voltage.";
+          return [
+            "R = (Vs − Vf) / I",
+            "(" + f(x) + " − " + f(y) + ") / " + f(z),
+            (x - y) / z,
+            "Ω",
+            [["قدرة المقاومة|Resistor power", (x - y) * z, "W"]],
+          ];
+      }
+    }
+    function graphic() {
+      let shape = [
+        "M52 83V27H108l7 -10 12 20 12 -20 12 20 12 -20 12 20 8 -10H248V103H52V93 M32 83H72M42 93H62",
+        mode
+          ? "M25 65H75V32H120l10 -10 10 20 10 -20 10 20 10 -10H225V98H170l-10 -10 -10 20 -10 -20 -10 20 -10 -10H75V65M225 65H275"
+          : "M15 65H52l8 -12 14 24 14 -24 14 24 8 -12H190l8 -12 14 24 14 -24 14 24 8 -12H285",
+        "M65 10V18l-10 6 20 8 -20 8 20 8 -10 6V76l-10 6 20 8 -20 8 20 8 -10 6V120M65 65H190M50 120H80",
+        mode
+          ? "M15 98H60V30H210V98H285"
+          : "M15 98V30H64V98H106V30H155V98H197V30H246V98H285",
+        "M40 44H120M40 86H120M120 14V116L212 65Z M212 65H270M132 44H144M132 86H144M138 80V92",
+        "",
+        "M18 69H52l8 -12 14 24 14 -24 14 24 8 -12H164V49L201 69L164 89V69M201 49V89M201 69H282M181 40l21 -21h-10M202 19V29M204 42l21 -21h-10M225 21V31",
+      ][tool];
+      const label = (x, y, s) =>
+        '<text x="' +
+        x +
+        '" y="' +
+        y +
+        '" fill="white" stroke="none" font-family="monospace" font-size="16">' +
+        s +
+        "</text>";
+      const extra = [
+        label(84, 92, "V") + label(137, 65, "R") + label(202, 54, "I →"),
+        "",
+        label(91, 39, "R₁") + label(91, 103, "R₂") + label(194, 70, "Vout"),
+        "",
+        label(166, 116, "Av"),
+        "",
+        label(65, 40, "R") + label(159, 112, "LED"),
+      ][tool];
+      $("#drawing").innerHTML =
+        '<svg aria-hidden="true" viewBox="0 0 300 130" fill="none" stroke="#c9b6ff" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"><path d="' +
+        shape +
+        '"/>' +
+        extra +
+        "</svg>";
+    }
+    function line(title, s) {
+      const d = document.createElement("div");
+      d.className = "line";
+      d.innerHTML = "<small></small><b></b>";
+      d.firstChild.textContent = t(title);
+      d.lastChild.textContent = s;
+      $("#work").append(d);
+    }
+    function extra(n, s) {
+      const d = document.createElement("div");
+      d.className = "extra";
+      d.innerHTML = '<span></span><b dir="ltr"></b>';
+      d.firstChild.textContent = t(n);
+      d.lastChild.textContent = s;
+      $("#more").append(d);
+    }
+    function base(s) {
+      const radix = [2, 10, 16, 8][mode];
+      if (![/^[01]+$/, /^[0-9]+$/, /^[0-9a-f]+$/i, /^[0-7]+$/][mode].test(s))
+        throw "تأكد من الأرقام المسموحة في النظام المختار.|Check the digits for this base.";
+      let n = BigInt(["0b", "", "0x", "0o"][mode] + s);
+      const rep = (b) => n.toString(b).toUpperCase();
+      $("#target").textContent = mode === 1 ? "BIN" : "DEC";
+      $("output").textContent = rep(mode === 1 ? 2 : 10);
+      for (const b of [2, 8, 10, 16])
+        if (b !== (mode === 1 ? 2 : 10))
+          extra({ 2: "BIN", 8: "OCT", 10: "DEC", 16: "HEX" }[b], rep(b));
+      line(
+        "القيمة المكانية|Place values",
+        [...s]
+          .map(
+            (c, j) =>
+              parseInt(c, radix) + " × " + radix + "^" + (s.length - j - 1),
+          )
+          .join(" + "),
+      );
+      line("العشري|Decimal", rep(10));
+      line(
+        "كل 4 بتات تمثل رقمًا سداسيًا|Four bits per hex digit",
+        rep(2)
+          .padStart(rep(16).length * 4, "0")
+          .match(/..../g)
+          .join(" ") +
+          " = " +
+          rep(16) +
+          " (HEX)",
+      );
+      line(
+        "كل 3 بتات تمثل رقمًا ثمانيًا|Three bits per octal digit",
+        rep(2)
+          .padStart(rep(8).length * 3, "0")
+          .match(/.../g)
+          .join(" ") +
+          " = " +
+          rep(8) +
+          " (OCT)",
+      );
+    }
+    function update() {
+      for (const id of ["#work", "#more", "#drawing", "output"])
+        $(id).textContent = "";
+      try {
+        const conversions = [];
+        const a = [...document.querySelectorAll("input")].map((e, j) => {
+          let s = e.value
+            .trim()
+            .replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 1632)
+            .replace(/[٫,]/g, ".");
+          if (tool === 5) return s;
+          const [n, u] = fields()[j],
+            k = e.nextElementSibling.value,
+            v = Number(s) * units[u][k];
+          if (
+            !/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s) ||
+            !(v > 0 && Number.isFinite(v))
+          )
+            throw "أدخل قيمة موجبة لكل خانة.|Enter a positive value in every field.";
+          if (units[u][k] !== 1)
+            conversions.push(
+              s +
+                " " +
+                k +
+                " = " +
+                f(v) +
+                " " +
+                (u === "C" ? "F" : u === "R" ? "Ω" : u),
+            );
+          return v;
+        });
+        if (tool === 5) return base(a[0]);
+        const [rule, sub, v, unit, other = []] = solve(a);
+        if (
+          [v, ...other.map((r) => r[1])].some(
+            (q) => !Number.isFinite(q) || q === 0,
+          )
+        )
+          throw "القيم خارج نطاق الحساب.|Values outside calculation range.";
+        $("#target").textContent =
+          t("النتيجة|Result") +
+          " • " +
+          t(
+            [
+              modes[0][mode],
+              "المقاومة المكافئة|Equivalent resistance",
+              "جهد الخرج|Output voltage",
+              mode ? "زمن النبضة|Pulse width" : "التردد|Frequency",
+              "كسب الجهد|Voltage gain",
+              "",
+              "مقاومة التوالي|Series resistance",
+            ][tool],
+          );
+        $("output").textContent = f(v) + " " + unit;
+        graphic();
+        for (let [n, q, u] of other) extra(n, f(q) + " " + u);
+        line("القانون|Formula", rule);
+        for (let c of conversions) line("تحويل الوحدات|Unit conversion", c);
+        line("التعويض|Substitution", sub);
+        line("الناتج|Answer", f(v) + " " + unit);
+      } catch (err) {
+        if (typeof err !== "string") throw err;
+        $("#target").textContent = t(err);
+        $("#work").textContent = t(
+          "صحّح المعطيات لعرض الحل.|Correct the inputs to see the steps.",
+        );
+      }
+    }
+    $("#lang").onclick = () => {
+      ar = !ar;
+      render(true);
+    };
+    $("#reset").onclick = () => {
+      count = 2;
+      render();
+    };
+    $("#fields").oninput = update;
+    $("#fields").onchange = update;
+    render();
+  </script>
+</html>
